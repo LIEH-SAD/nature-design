@@ -1,5 +1,7 @@
 # Nature Design
 
+[![CI](https://github.com/LIEH-SAD/nature-design/actions/workflows/ci.yml/badge.svg)](https://github.com/LIEH-SAD/nature-design/actions/workflows/ci.yml)
+
 > 以自然影像为视觉主体的扁平 UI 设计规范。
 
 Nature Design 把「一张真实的自然照片」当作界面的第一主角，用扁平色块、留白与结构化排版来承担层级和功能，让界面保持安静、真实、可读。
