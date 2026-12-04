@@ -1,0 +1,439 @@
+/* Nature Design · 组件层
+   组件只读令牌，不写死颜色。轮播的 --nd-slide-scrim 由 carousel.js 按图算。 */
+
+/* 轮播图
+   横屏：容器 16/9，左 40% 图片 + 右 60% 内容，标题压在顶部黑色蒙版上。
+   窄屏（≤900px）：转竖版堆叠，图片 3/2 在上、内容在下。 */
+
+.nd-carousel {
+  --nd-carousel-split: 40%;
+  --nd-carousel-ratio: 16 / 9;
+  --nd-carousel-controls-offset: clamp(1rem, 2.4vw, 1.75rem);
+  position: relative;
+  margin-top: var(--nd-space-8);
+}
+
+.nd-carousel-viewport {
+  overflow: hidden;
+  border: var(--nd-border-width) solid var(--nd-border);
+  border-radius: var(--nd-radius-md);
+  background: var(--nd-bg-elevated);
+}
+
+.nd-carousel-track {
+  display: flex;
+  transition: transform var(--nd-duration-slow) var(--nd-ease-out);
+}
+
+.nd-slide {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: var(--nd-carousel-split) 1fr;
+  aspect-ratio: var(--nd-carousel-ratio);
+  min-width: 0;
+}
+
+/* ---- 左：图片区 ---- */
+
+.nd-slide-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--nd-bg-sunken);
+  min-width: 0;
+}
+
+.nd-slide-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 黑色蒙版：不透明度由该图的亮度算出，保证标题达标 */
+.nd-slide-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* 实心区只覆盖标题本身，之后快速衰减：
+     遇到近白的图，蒙版会算到 50% 以上，衰减区一拉长就糊成一片灰，
+     照片被吃掉一半。宁可在标题下沿收得急一点。 */
+  background: linear-gradient(
+    180deg,
+    var(--nd-slide-scrim, var(--nd-image-scrim)) 0%,
+    var(--nd-slide-scrim, var(--nd-image-scrim)) 20%,
+    transparent 32%
+  );
+}
+
+.nd-slide-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: clamp(1.1rem, 2.2vw, 1.9rem);
+  font-family: var(--nd-font-display);
+  font-weight: var(--nd-weight-semibold);
+  font-size: clamp(1.4rem, 2.5vw, 2.125rem);
+  line-height: 1.16;
+  letter-spacing: var(--nd-tracking-display);
+  color: var(--nd-slide-on, var(--nd-on-image));
+  text-wrap: balance;
+}
+
+/* ---- 右：内容区 ---- */
+
+.nd-slide-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  padding-bottom: clamp(4.25rem, 5.5vw, 5.25rem);
+  min-width: 0;
+}
+
+.nd-slide-kicker {
+  font-family: var(--nd-font-mono);
+  font-size: var(--nd-text-xs);
+  letter-spacing: var(--nd-tracking-wide);
+  text-transform: uppercase;
+  color: var(--nd-text-muted);
+}
+
+.nd-slide-lead {
+  margin-top: var(--nd-space-3);
+  max-width: 40ch;
+  font-size: var(--nd-text-md);
+  line-height: var(--nd-leading-body);
+  color: var(--nd-text-secondary);
+}
+
+.nd-slide-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nd-space-4);
+  width: 100%;
+  margin: var(--nd-space-6) 0 0;
+  padding-top: var(--nd-space-4);
+  border-top: var(--nd-border-width) solid var(--nd-border);
+}
+
+.nd-slide-meta dt {
+  font-size: var(--nd-text-xs);
+  letter-spacing: var(--nd-tracking-wide);
+  color: var(--nd-text-muted);
+}
+
+.nd-slide-meta dd {
+  margin: var(--nd-space-1) 0 0;
+  font-family: var(--nd-font-mono);
+  font-size: var(--nd-text-sm);
+  color: var(--nd-text);
+}
+
+.nd-slide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: var(--nd-space-6);
+  font-size: var(--nd-text-sm);
+  color: var(--nd-accent);
+  text-decoration: none;
+  border-bottom: var(--nd-border-width) solid currentColor;
+  padding-bottom: 0.15em;
+  transition: opacity var(--nd-duration-fast) var(--nd-ease-standard);
+}
+
+.nd-slide-link:hover { opacity: 0.72; }
+
+/* ---- 控制区 ---- */
+
+.nd-carousel-controls {
+  position: absolute;
+  right: var(--nd-carousel-controls-offset);
+  bottom: var(--nd-carousel-controls-offset);
+  display: flex;
+  align-items: center;
+  gap: var(--nd-space-3);
+}
+
+.nd-carousel-count {
+  font-family: var(--nd-font-mono);
+  font-size: var(--nd-text-xs);
+  color: var(--nd-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nd-carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: var(--nd-space-1);
+}
+
+.nd-carousel-dots button {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.nd-carousel-dots button::before {
+  content: "";
+  width: 20px;
+  height: 3px;
+  border-radius: var(--nd-radius-pill);
+  background: var(--nd-border-strong);
+  opacity: 0.45;
+  transition: opacity var(--nd-duration-fast) var(--nd-ease-standard),
+              background-color var(--nd-duration-fast) var(--nd-ease-standard);
+}
+
+.nd-carousel-dots button:hover::before { opacity: 0.8; }
+
+.nd-carousel-dots button[aria-current="true"]::before {
+  background: var(--nd-accent);
+  opacity: 1;
+}
+
+.nd-carousel-reroll {
+  appearance: none;
+  font: inherit;
+  font-size: var(--nd-text-xs);
+  line-height: 1;
+  padding: 0.55em 0.9em;
+  border: var(--nd-border-width) solid var(--nd-border-strong);
+  border-radius: var(--nd-radius-pill);
+  background: transparent;
+  color: var(--nd-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--nd-duration-fast) var(--nd-ease-standard),
+              color var(--nd-duration-fast) var(--nd-ease-standard),
+              opacity var(--nd-duration-fast) var(--nd-ease-standard);
+}
+
+.nd-carousel-reroll:hover { background: var(--nd-bg-sunken); color: var(--nd-text); }
+
+.nd-carousel-reroll:disabled { opacity: 0.45; cursor: default; }
+
+.nd-carousel-arrow {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: var(--nd-border-width) solid var(--nd-border-strong);
+  border-radius: 50%;
+  background: var(--nd-bg-elevated);
+  color: var(--nd-text);
+  cursor: pointer;
+  transition: background-color var(--nd-duration-fast) var(--nd-ease-standard);
+}
+
+.nd-carousel-arrow:hover { background: var(--nd-bg-sunken); }
+
+.nd-carousel-arrow svg { width: 14px; height: 14px; }
+
+/* 仅供读屏：切换时播报当前张 */
+.nd-carousel-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- 竖屏：堆叠 ---- */
+
+@media (max-width: 900px) {
+  .nd-slide {
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
+  }
+
+  .nd-slide-media { aspect-ratio: 3 / 2; }
+
+  /* 堆叠后图片变矮，同一条线性蒙版会盖住更大比例，实心区按比例放宽 */
+  .nd-slide-mask {
+    background: linear-gradient(
+      180deg,
+      var(--nd-slide-scrim, var(--nd-image-scrim)) 0%,
+      var(--nd-slide-scrim, var(--nd-image-scrim)) 30%,
+      transparent 48%
+    );
+  }
+
+  .nd-slide-body {
+    padding-bottom: clamp(3.75rem, 11vw, 4.75rem);
+  }
+
+  .nd-slide-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .nd-slide-meta { grid-template-columns: 1fr; gap: var(--nd-space-3); }
+}
+
+
+/* 按钮（鸿蒙黑体 Regular / 400）
+   1. .nd-btn-3d      3D 跟随：指针决定倾角，内容层沿 Z 抬起，光标处起高光
+   2. .nd-btn-outline 描边：默认白描边，hover / 选中 / 聚焦转主题色，过渡 0.1s */
+
+/* ---- 按钮 1：3D 跟随 ---------------------------------------------------- */
+
+.nd-btn-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0 var(--nd-space-6);
+  border: 0;
+  border-radius: var(--nd-radius-sm);
+  background: var(--nd-accent-fill);
+  color: var(--nd-on-fill);
+  font-family: var(--nd-font-body);
+  font-weight: var(--nd-weight-regular);
+  font-size: var(--nd-text-sm);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: perspective(700px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.14) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.16) inset,
+    0 3px 6px -3px rgba(0, 0, 0, 0.4),
+    0 12px 24px -16px rgba(0, 0, 0, 0.7);
+  transition: box-shadow var(--nd-duration-base) var(--nd-ease-out);
+  will-change: transform;
+}
+
+/* 内容层沿 Z 轴抬起，倾斜时与底板产生视差——3D 感主要来自这里 */
+.nd-btn-3d > span {
+  display: inline-block;
+  transform: translateZ(16px);
+  transform-style: preserve-3d;
+}
+
+/* 跟随光标的高光 */
+.nd-btn-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--nd-mx, 50%) var(--nd-my, 50%),
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0) 58%
+  );
+  opacity: 0;
+  transition: opacity var(--nd-duration-base) var(--nd-ease-standard);
+  pointer-events: none;
+}
+
+.nd-btn-3d.is-tilting::after { opacity: 1; }
+
+.nd-btn-3d:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--nd-bg),
+    0 0 0 4px var(--nd-accent),
+    0 12px 24px -16px rgba(0, 0, 0, 0.7);
+}
+
+.nd-btn-3d:active { filter: brightness(0.94); }
+
+/* ---- 按钮 2：描边 ------------------------------------------------------- */
+
+.nd-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.62em 1.2em;
+  border: var(--nd-border-width) solid #FFFFFF;
+  border-radius: var(--nd-radius-sm);
+  background: transparent;
+  color: inherit;
+  font-family: var(--nd-font-body);
+  font-weight: var(--nd-weight-regular);
+  font-size: var(--nd-text-sm);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.1s linear,
+    color 0.1s linear,
+    background-color 0.1s linear;
+}
+
+.nd-btn-outline:hover,
+.nd-btn-outline:focus-visible,
+.nd-btn-outline[aria-pressed="true"],
+.nd-btn-outline.is-active {
+  border-color: var(--nd-accent);
+  color: var(--nd-accent);
+}
+
+.nd-btn-outline:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--nd-bg), 0 0 0 4px var(--nd-accent);
+}
+
+/* 白描边只在图片／深色面上成立。放到页面底色上请加这个修饰，
+   否则浅色主题下一圈白线等于不存在。 */
+.nd-btn-outline--on-surface { border-color: var(--nd-border-strong); }
+
+/* 深色面／图片上：主题色可能整片看不见（深青配深色林地实测约 1.5:1），
+   所以选中态不改描边色，改为加一层反白底 + 保持白描边。
+   这样无论底下是什么照片，选中态都可辨。 */
+.nd-btn-outline--on-dark {
+  border-color: #FFFFFF;
+  color: #FBFAF7;
+}
+
+.nd-btn-outline--on-dark:hover,
+.nd-btn-outline--on-dark:focus-visible,
+.nd-btn-outline--on-dark[aria-pressed="true"],
+.nd-btn-outline--on-dark.is-active {
+  border-color: #FFFFFF;
+  color: #FBFAF7;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.nd-btn-outline--on-dark:focus-visible {
+  box-shadow: 0 0 0 2px rgba(12, 14, 10, 0.6), 0 0 0 4px #FFFFFF;
+}
+
+.nd-btn-outline--on-surface:hover,
+.nd-btn-outline--on-surface:focus-visible,
+.nd-btn-outline--on-surface[aria-pressed="true"],
+.nd-btn-outline--on-surface.is-active {
+  border-color: var(--nd-accent);
+}
+
+/* 深色面里默认白描边与文字的底色由父级决定，这里不做覆盖 */
+.nd-btn-outline.is-disabled,
+.nd-btn-outline:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}

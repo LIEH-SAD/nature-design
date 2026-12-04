@@ -1,0 +1,5 @@
+# 统一 LF：构建脚本按字节比对产物，行尾不能随平台变
+* text=auto eol=lf
+*.woff2 binary
+*.jpg binary
+*.png binary

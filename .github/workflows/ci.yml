@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 前端脚本语法
+        run: for f in web/*.js; do node --check "$f"; done
+
+      - name: 图标构建可重复（构建两次产物一致）
+        run: |
+          node tools/build-icons.mjs
+          sha256sum index.html icons/sprite.svg > /tmp/first.txt
+          node tools/build-icons.mjs
+          sha256sum index.html icons/sprite.svg > /tmp/second.txt
+          diff -u /tmp/first.txt /tmp/second.txt
+
+      - name: 页面静态自检
+        run: node tools/check-html.mjs
+
+      - name: 提交里的产物与重建结果一致
+        run: git diff --exit-code

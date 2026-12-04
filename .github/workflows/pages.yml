@@ -1,0 +1,54 @@
+name: Deploy to Pages
+
+# 只在手动触发时发布：仓库页 Settings → Pages 把 Source 设为 GitHub Actions 后，
+# 到 Actions 里运行本工作流；想改成 push 自动发布，把下面的 workflow_dispatch 换成
+# push: { branches: [main] } 即可。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 注入图标并在构建前自检
+        run: |
+          node tools/build-icons.mjs
+          node tools/check-html.mjs
+
+      - name: 组装站点目录（去掉开发文件）
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' \
+                   --exclude 'icons/src' --exclude '_site' ./ _site/
+          ls -la _site | head -20
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
